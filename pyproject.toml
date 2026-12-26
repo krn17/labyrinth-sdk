@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "labyrinth-sdk"
+version = "2.0.0"
+description = "Pure-stdlib stateless O(1)-RAM active cyber deception middleware (HMAC escalation cursors, epoch-rotated decoy schemas, Tier-3 PoW)."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "DomainFA Security"},
+]
+keywords = [
+    "cyber-deception",
+    "moving-target-defense",
+    "proof-of-work",
+    "middleware",
+    "hmac",
+    "feistel",
+    "security",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/krn17/labyrinth-sdk"
+Repository = "https://github.com/krn17/labyrinth-sdk"
+Issues = "https://github.com/krn17/labyrinth-sdk/issues"
+Benchmark = "https://github.com/krn17/minefieldbench"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["labyrinth_sdk*"]

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-hygiene:
+    name: Python 3.12 Tests & Hygiene Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package (zero runtime deps)
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install --no-deps -e .
+          python3 -c "import labyrinth_sdk; print('labyrinth-sdk', labyrinth_sdk.__version__)"
+
+      - name: Run unit & 100k-Sybil stress tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Leak & hygiene lint
+        run: |
+          python3 - <<'PYEOF'
+          import re
+          from pathlib import Path
+
+          root = Path(".")
+          files = (
+              sorted((root / "labyrinth_sdk").glob("*.py"))
+              + sorted((root / "tests").glob("*.py"))
+              + [root / "README.md", root / "pyproject.toml", root / "LICENSE"]
+          )
+          patterns = [
+              r"/(?:home|Users)/[A-Za-z0-9_.-]+/",
+              r"agy" + r"_build_tmp",
+              r"\bBSK" + r"-\d+\b",
+              r"\bKF" + r"C\b",
+              r"H0\s*=",
+              r"safe" + r"_run\.py",
+              r"\bgho_[A-Za-z0-9]{10,}\b",
+              r"\bsk-[A-Za-z0-9]{16,}\b",
+              r"\bAKIA[0-9A-Z]{16}\b",
+          ]
+          compiled = [re.compile(p) for p in patterns]
+          checked = 0
+          for path in files:
+              text = path.read_text(encoding="utf-8")
+              checked += 1
+              for rx in compiled:
+                  hit = rx.search(text)
+                  assert hit is None, f"Hygiene leak in {path}: {hit.group(0)!r}"
+          print(f"Hygiene lint passed across {checked} files (0 leaks).")
+          PYEOF
