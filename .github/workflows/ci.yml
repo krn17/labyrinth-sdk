@@ -29,8 +29,10 @@ jobs:
           python3 -m pip install --no-deps -e .
           python3 -c "import labyrinth_sdk; print('labyrinth-sdk', labyrinth_sdk.__version__)"
 
-      - name: Run unit & 100k-Sybil stress tests
-        run: python3 -m unittest discover -s tests -v
+      - name: Run unit, v2.1 & 100k-Sybil stress tests
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 -B tests/test_v21_sdk.py
 
       - name: Leak & hygiene lint
         run: |

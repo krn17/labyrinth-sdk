@@ -52,6 +52,7 @@ STDLIB_MODULES = frozenset(
     (
         "base64",
         "binascii",
+        "datetime",
         "hashlib",
         "hmac",
         "ipaddress",
